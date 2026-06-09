@@ -1,4 +1,5 @@
 from pypdf import PdfReader
+from embeddings import create_embeddings
 
 def extract_text(pdf_file):
     reader = PdfReader(pdf_file)
@@ -12,17 +13,26 @@ def extract_text(pdf_file):
             text += page_text + "\n"
 
     return text
-def extract_text(pdf_file):
-    reader = PdfReader(pdf_file)
 
-    text = ""
 
-    for i, page in enumerate(reader.pages):
-        page_text = page.extract_text()
+def chunk_text(text, chunk_size=1000):
+    paragraphs = text.split("\n\n")
 
-        print(f"Page {i+1}: {page_text}")
+    chunks = []
 
-        if page_text:
-            text += page_text
+    current_chunk = ""
 
-    return text
+    for paragraph in paragraphs:
+
+        if len(current_chunk) + len(paragraph) < chunk_size:
+            current_chunk += paragraph + "\n\n"
+
+        else:
+            chunks.append(current_chunk)
+            current_chunk = paragraph + "\n\n"
+
+    if current_chunk:
+        chunks.append(current_chunk)
+
+    return chunks
+
